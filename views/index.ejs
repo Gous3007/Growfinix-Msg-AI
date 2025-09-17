@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MessageAI - AI-Powered WhatsApp Bulk Messaging</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #25D366;
+      --secondary-color: #075E54;
+      --accent-color: #128C7E;
+      --light-green: #DCF8C6;
+      --dark-gray: #303030;
+      --light-gray: #F8F9FA;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Navbar Styles */
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 1.8rem;
+      color: var(--secondary-color) !important;
+    }
+
+    .navbar {
+      padding: 1rem 0;
+      background: rgba(255, 255, 255, 0.95) !important;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Hero Section */
+    .hero-section {
+      background: linear-gradient(135deg, var(--light-gray) 0%, #e8f5e8 100%);
+      padding: 120px 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 100%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(37, 211, 102, 0.1) 0%, transparent 70%);
+      transform: rotate(45deg);
+    }
+
+    .hero-title {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--dark-gray);
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+      color: #666;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    .btn-primary-custom {
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      border: none;
+      padding: 10px 25px;
+      font-weight: 600;
+      border-radius: 50px;
+      box-shadow: 0 8px 25px rgba(37, 211, 102, 0.3);
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-primary-custom:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(37, 211, 102, 0.4);
+    }
+
+    .btn-outline-custom {
+      border: 2px solid var(--secondary-color);
+      color: var(--secondary-color);
+      padding: 8px 25px;
+      font-weight: 600;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-outline-custom:hover {
+      background: var(--secondary-color);
+      color: white;
+      transform: translateY(-3px);
+    }
+
+    /* WhatsApp Phone Mockup */
+    .phone-mockup {
+      position: relative;
+      max-width: 350px;
+      margin: 0 auto;
+    }
+
+    .phone-frame {
+      background: linear-gradient(135deg, #2c2c2c, #1a1a1a);
+      border-radius: 35px;
+      padding: 15px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-screen {
+      background: #ECE5DD;
+      border-radius: 25px;
+      height: 600px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .whatsapp-header {
+      background: var(--secondary-color);
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      color: white;
+    }
+
+    .contact-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .contact-info h6 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .contact-status {
+      font-size: 12px;
+      opacity: 0.8;
+      margin: 0;
+    }
+
+    .chat-area {
+      padding: 20px;
+      height: 520px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.4;
+      position: relative;
+      animation: messageSlide 0.5s ease;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .message.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .message-sent {
+      background: var(--light-green);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      margin-left: auto;
+    }
+
+    .message-received {
+      background: white;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-time {
+      font-size: 11px;
+      color: #999;
+      margin-top: 5px;
+      text-align: right;
+    }
+
+    @keyframes messageSlide {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Features Section */
+    .features-section {
+      padding: 100px 0;
+      background: white;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px 30px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      border: none;
+      height: 100%;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+    }
+
+    .feature-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 25px;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+    }
+
+    .feature-card h5 {
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--dark-gray);
+    }
+
+    .feature-card p {
+      color: #666;
+      line-height: 1.6;
+    }
+
+    /* Pricing Section */
+    .pricing-section {
+      background: var(--light-gray);
+      padding: 100px 0;
+    }
+
+    .pricing-card {
+      background: white;
+      border-radius: 25px;
+      padding: 50px 30px;
+      text-align: center;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .pricing-card.featured {
+      transform: scale(1.05);
+      border: 3px solid var(--primary-color);
+    }
+
+    .pricing-card.featured::before {
+      content: 'Most Popular';
+      position: absolute;
+      top: 20px;
+      right: -35px;
+      background: var(--primary-color);
+      color: white;
+      padding: 8px 40px;
+      font-size: 12px;
+      font-weight: 600;
+      transform: rotate(45deg);
+    }
+
+    .pricing-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.15);
+    }
+
+    .pricing-card.featured:hover {
+      transform: scale(1.05) translateY(-5px);
+    }
+
+    .price {
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--primary-color);
+      margin-bottom: 10px;
+    }
+
+    .price-period {
+      color: #999;
+      font-size: 1rem;
+    }
+
+    .pricing-features {
+      list-style: none;
+      padding: 0;
+      margin: 30px 0;
+    }
+
+    .pricing-features li {
+      padding: 8px 0;
+      color: #666;
+    }
+
+    .pricing-features i {
+      color: var(--primary-color);
+      margin-right: 10px;
+    }
+
+    /* Testimonials */
+    .testimonials-section {
+      background: white;
+      padding: 100px 0;
+    }
+
+    .testimonial-card {
+      background: var(--light-gray);
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 30px;
+      border: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    .testimonial-text {
+      font-style: italic;
+      margin-bottom: 25px;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .author-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+      padding: 80px 0;
+      color: white;
+      text-align: center;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--dark-gray);
+      color: white;
+      padding: 60px 0 30px;
+    }
+
+    .footer h5 {
+      color: var(--primary-color);
+      margin-bottom: 20px;
+    }
+
+    .footer a {
+      color: #ccc;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .footer a:hover {
+      color: var(--primary-color);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.5rem;
+      }
+
+      .hero-subtitle {
+        font-size: 1.1rem;
+      }
+
+      .phone-mockup {
+        max-width: 280px;
+        margin-top: 40px;
+      }
+
+      .phone-screen {
+        height: 500px;
+      }
+
+      .chat-area {
+        height: 420px;
+      }
+
+      .pricing-card.featured {
+        transform: none;
+        margin-top: 20px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .btn-primary-custom,
+      .btn-outline-custom {
+        padding: 12px 25px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="#">
+        <i class="fab fa-whatsapp me-2"></i>MessageAI
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link fw-semibold" href="#features">Features</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold" href="#pricing">Pricing</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold" href="#testimonials">Reviews</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-semibold" href="#contact">Contact</a>
+          </li>
+        </ul>
+        <div class="d-flex gap-2 ms-3">
+          <button class="btn btn-outline-primary">Login</button>
+          <button class="btn btn-primary-custom">Sign Up</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section" id="hero">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-6">
+          <h1 class="hero-title">AI-Powered WhatsApp <span class="text-success">Bulk Messaging</span></h1>
+          <p class="hero-subtitle">Transform your business communication with intelligent WhatsApp marketing. Send
+            personalized messages to thousands of customers instantly with our AI-driven platform.</p>
+
+          <div class="d-flex gap-3 flex-wrap">
+            <button class="btn btn-primary-custom btn-lg z-1">
+              <i class="fas fa-rocket me-2"></i>Start Free Trial
+            </button>
+            <button class="btn btn-outline-custom btn-lg cursor-pointer z-1">
+              <i class="fas fa-play me-2"></i>Watch Demo
+            </button>
+          </div>
+
+          <div class="row mt-5">
+            <div class="col-4">
+              <h4 class="text-success fw-bold">10K+</h4>
+              <p class="small text-muted">Active Users</p>
+            </div>
+            <div class="col-4">
+              <h4 class="text-success fw-bold">50M+</h4>
+              <p class="small text-muted">Messages Sent</p>
+            </div>
+            <div class="col-4">
+              <h4 class="text-success fw-bold">99.9%</h4>
+              <p class="small text-muted">Uptime</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="phone-mockup">
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <div class="whatsapp-header">
+                  <div class="contact-avatar">MB</div>
+                  <div class="contact-info">
+                    <h6>My Business</h6>
+                    <p class="contact-status">Online</p>
+                  </div>
+                  <div class="ms-auto">
+                    <i class="fas fa-video text-white me-3"></i>
+                    <i class="fas fa-phone text-white me-3"></i>
+                    <i class="fas fa-ellipsis-v text-white"></i>
+                  </div>
+                </div>
+
+                <div class="chat-area" id="chatArea">
+                  <!-- Messages will be dynamically added here -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <div class="row text-center mb-5">
+        <div class="col-lg-8 mx-auto">
+          <h2 class="display-5 fw-bold mb-4">Powerful Features for Modern Businesses</h2>
+          <p class="lead text-muted">Everything you need to succeed with WhatsApp marketing in one comprehensive
+            platform</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-brain"></i>
+            </div>
+            <h5>AI Message Templates</h5>
+            <p>Generate compelling, personalized messages using advanced AI technology that resonates with your
+              audience.</p>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <h5>Bulk Messaging</h5>
+            <p>Send thousands of messages simultaneously with smart delivery scheduling and contact management.</p>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <h5>Advanced Analytics</h5>
+            <p>Track message delivery, read rates, and engagement with comprehensive real-time analytics dashboard.</p>
+          </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-qrcode"></i>
+            </div>
+            <h5>Quick Connect</h5>
+            <p>Connect your WhatsApp account instantly using QR code scanning. Setup takes less than 2 minutes.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section class="pricing-section" id="pricing">
+    <div class="container">
+      <div class="row text-center mb-5">
+        <div class="col-lg-8 mx-auto">
+          <h2 class="display-5 fw-bold mb-4">Choose Your Perfect Plan</h2>
+          <p class="lead text-muted">Flexible pricing options designed to grow with your business needs</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="pricing-card">
+            <h4 class="fw-bold mb-3">Starter</h4>
+            <div class="price">$29<span class="price-period">/month</span></div>
+            <ul class="pricing-features">
+              <li><i class="fas fa-check"></i> Up to 1,000 messages</li>
+              <li><i class="fas fa-check"></i> Basic templates</li>
+              <li><i class="fas fa-check"></i> Email support</li>
+              <li><i class="fas fa-check"></i> Basic analytics</li>
+            </ul>
+            <button class="btn btn-outline-success btn-lg w-100">Choose Plan</button>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="pricing-card featured">
+            <h4 class="fw-bold mb-3">Business</h4>
+            <div class="price">$99<span class="price-period">/month</span></div>
+            <ul class="pricing-features">
+              <li><i class="fas fa-check"></i> Up to 10,000 messages</li>
+              <li><i class="fas fa-check"></i> AI-powered templates</li>
+              <li><i class="fas fa-check"></i> Priority support</li>
+              <li><i class="fas fa-check"></i> Advanced analytics</li>
+              <li><i class="fas fa-check"></i> Custom branding</li>
+            </ul>
+            <button class="btn btn-primary-custom btn-lg w-100">Choose Plan</button>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="pricing-card">
+            <h4 class="fw-bold mb-3">Enterprise</h4>
+            <div class="price">$249<span class="price-period">/month</span></div>
+            <ul class="pricing-features">
+              <li><i class="fas fa-check"></i> Unlimited messages</li>
+              <li><i class="fas fa-check"></i> Custom AI training</li>
+              <li><i class="fas fa-check"></i> 24/7 phone support</li>
+              <li><i class="fas fa-check"></i> Custom analytics</li>
+              <li><i class="fas fa-check"></i> API access</li>
+              <li><i class="fas fa-check"></i> Dedicated manager</li>
+            </ul>
+            <button class="btn btn-outline-success btn-lg w-100">Choose Plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="testimonials-section" id="testimonials">
+    <div class="container">
+      <div class="row text-center mb-5">
+        <div class="col-lg-8 mx-auto">
+          <h2 class="display-5 fw-bold mb-4">Loved by Thousands of Businesses</h2>
+          <p class="lead text-muted">See what our customers say about their success with MessageAI</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="testimonial-card">
+            <p class="testimonial-text">"MessageAI transformed our customer engagement. We saw a 300% increase in
+              response rates within the first month!"</p>
+            <div class="testimonial-author">
+              <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=60&h=60&fit=crop&crop=face"
+                alt="Sarah Chen" class="author-avatar">
+              <div>
+                <h6 class="mb-0">Sarah Chen</h6>
+                <small class="text-muted">CEO, Tech Innovators</small>
+                <div class="text-warning mt-1">
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="testimonial-card">
+            <p class="testimonial-text">"The AI templates are incredible. They feel so personal and authentic. Our
+              customers love the messages we send now."</p>
+            <div class="testimonial-author">
+              <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=60&h=60&fit=crop&crop=face"
+                alt="David Lee" class="author-avatar">
+              <div>
+                <h6 class="mb-0">David Rodriguez</h6>
+                <small class="text-muted">Marketing Director, E-commerce Plus</small>
+                <div class="text-warning mt-1">
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="testimonial-card">
+            <p class="testimonial-text">"Setup was incredibly easy. Within minutes, we were sending personalized
+              messages to our entire customer base."</p>
+            <div class="testimonial-author">
+              <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=60&h=60&fit=crop&crop=face"
+                alt="Maria Garcia" class="author-avatar">
+              <div>
+                <h6 class="mb-0">Maria Garcia</h6>
+                <small class="text-muted">Owner, Local Cafe Chain</small>
+                <div class="text-warning mt-1">
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="row text-center">
+        <div class="col-lg-8 mx-auto">
+          <h2 class="display-5 fw-bold mb-4">Ready to Transform Your WhatsApp Marketing?</h2>
+          <p class="lead mb-5">Join thousands of successful businesses using MessageAI. Start your free trial today and
+            see the difference AI can make.</p>
+          <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <button class="btn btn-light btn-lg px-5">
+              <i class="fas fa-rocket me-2"></i>Start Free Trial
+            </button>
+            <button class="btn btn-outline-light btn-lg px-5">
+              <i class="fas fa-calendar me-2"></i>Book Demo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4 mb-4">
+          <h5><i class="fab fa-whatsapp me-2"></i>MessageAI</h5>
+          <p class="text-muted">Revolutionizing business communication with AI-powered WhatsApp marketing solutions.</p>
+          <div class="d-flex gap-3">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+          </div>
+        </div>
+
+        <div class="col-lg-2 col-md-6 mb-4">
+          <h5>Product</h5>
+          <ul class="list-unstyled">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#">API</a></li>
+            <li><a href="#">Integrations</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-2 col-md-6 mb-4">
+          <h5>Company</h5>
+          <ul class="list-unstyled">
+            <li><a href="#">About</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-2 col-md-6 mb-4">
+          <h5>Support</h5>
+          <ul class="list-unstyled">
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Status</a></li>
+            <li><a href="#">Community</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-2 col-md-6 mb-4">
+          <h5>Legal</h5>
+          <ul class="list-unstyled">
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Cookie Policy</a></li>
+            <li><a href="#">GDPR</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <hr class="my-4">
+
+      <div class="row align-items-center">
+        <div class="col-md-6">
+          <p class="text-muted mb-0">&copy; 2024 MessageAI. All rights reserved.</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <p class="text-muted mb-0">Made with <i class="fas fa-heart text-danger"></i> for businesses worldwide</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // WhatsApp Message Animation
+    const messages = [
+      {
+        type: 'received',
+        text: 'Hi! Welcome to our store 👋',
+        time: '10:30 AM'
+      },
+      {
+        type: 'sent',
+        text: 'Hello! I\'m interested in your products',
+        time: '10:31 AM'
+      },
+      {
+        type: 'received',
+        text: 'Great! We have amazing deals today 🔥',
+        time: '10:31 AM'
+      },
+      {
+        type: 'received',
+        text: 'Get 30% OFF on all items with code SAVE30',
+        time: '10:32 AM'
+      },
+      {
+        type: 'sent',
+        text: 'That sounds awesome! Where can I see the catalog?',
+        time: '10:33 AM'
+      },
+      {
+        type: 'received',
+        text: 'I\'ll send you our latest catalog right away 📱',
+        time: '10:33 AM'
+      },
+      {
+        type: 'received',
+        text: 'Here\'s our premium collection: bit.ly/catalog2024',
+        time: '10:34 AM'
+      },
+      {
+        type: 'sent',
+        text: 'Perfect! I\'ll check it out. Thank you! 🙏',
+        time: '10:35 AM'
+      },
+      {
+        type: 'received',
+        text: 'You\'re welcome! Feel free to ask any questions',
+        time: '10:35 AM'
+      },
+      {
+        type: 'received',
+        text: 'Our support team is available 24/7 💬',
+        time: '10:36 AM'
+      }
+    ];
+
+    let messageIndex = 0;
+    const chatArea = document.getElementById('chatArea');
+
+    function addMessage() {
+      if (messageIndex >= messages.length) {
+        // Reset and start again
+        chatArea.innerHTML = '';
+        messageIndex = 0;
+        setTimeout(addMessage, 2000);
+        return;
+      }
+
+      const message = messages[messageIndex];
+      const messageElement = document.createElement('div');
+      messageElement.className = `message message-${message.type}`;
+      messageElement.innerHTML = `
+                <div>${message.text}</div>
+                <div class="message-time">${message.time}</div>
+            `;
+
+      chatArea.appendChild(messageElement);
+
+      // Trigger animation
+      setTimeout(() => {
+        messageElement.classList.add('show');
+      }, 100);
+
+      // Scroll to bottom
+      chatArea.scrollTop = chatArea.scrollHeight;
+
+      messageIndex++;
+
+      // Add next message after delay
+      setTimeout(addMessage, Math.random() * 2000 + 1500);
+    }
+
+    // Start animation when page loads
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(addMessage, 1000);
+    });
+
+    // Smooth scrolling for navigation links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+
+    // Add scroll effect to navbar
+    window.addEventListener('scroll', function () {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 100) {
+        navbar.style.background = 'rgba(255, 255, 255, 0.98)';
+      } else {
+        navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+      }
+    });
+
+    // Add animation on scroll for feature cards
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    // Observe feature cards
+    document.addEventListener('DOMContentLoaded', function () {
+      const featureCards = document.querySelectorAll('.feature-card, .pricing-card, .testimonial-card');
+      featureCards.forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+      });
+    });
+
+    // Add typing indicator animation
+    function addTypingIndicator() {
+      const typingElement = document.createElement('div');
+      typingElement.className = 'message message-received typing-indicator';
+      typingElement.innerHTML = `
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            `;
+      return typingElement;
+    }
+
+    // Add CSS for typing indicator
+    const style = document.createElement('style');
+    style.textContent = `
+            .typing-indicator {
+                background: white !important;
+                padding: 10px 16px !important;
+            }
+            
+            .typing-dots {
+                display: flex;
+                gap: 4px;
+                align-items: center;
+            }
+            
+            .typing-dots span {
+                width: 8px;
+                height: 8px;
+                background: #999;
+                border-radius: 50%;
+                animation: typing 1.4s infinite ease-in-out;
+            }
+            
+            .typing-dots span:nth-child(1) { animation-delay: 0s; }
+            .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+            .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+            
+            @keyframes typing {
+                0%, 60%, 100% {
+                    transform: translateY(0);
+                    opacity: 0.3;
+                }
+                30% {
+                    transform: translateY(-10px);
+                    opacity: 1;
+                }
+            }
+            
+            .hero-section::after {
+                content: '';
+                position: absolute;
+                bottom: -1px;
+                left: 0;
+                right: 0;
+                height: 50px;
+                background: linear-gradient(to right, transparent, rgba(37, 211, 102, 0.05), transparent);
+            }
+            
+            .feature-card:nth-child(2n) {
+                animation-delay: 0.1s;
+            }
+            
+            .feature-card:nth-child(3n) {
+                animation-delay: 0.2s;
+            }
+            
+            .feature-card:nth-child(4n) {
+                animation-delay: 0.3s;
+            }
+            
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            .phone-mockup {
+                animation: float 3s ease-in-out infinite;
+            }
+            
+            @keyframes float {
+                0%, 100% {
+                    transform: translateY(0px);
+                }
+                50% {
+                    transform: translateY(-10px);
+                }
+            }
+            
+            .btn-primary-custom:active {
+                transform: translateY(-1px);
+            }
+            
+            .btn-outline-custom:active {
+                transform: translateY(-1px);
+            }
+            
+            /* WhatsApp Status Indicators */
+            .message-sent::after {
+                content: '✓✓';
+                font-size: 10px;
+                color: #4fc3f7;
+                margin-left: 5px;
+            }
+            
+            /* Custom Scrollbar for chat area */
+            .chat-area::-webkit-scrollbar {
+                width: 4px;
+            }
+            
+            .chat-area::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            
+            .chat-area::-webkit-scrollbar-thumb {
+                background: rgba(0,0,0,0.2);
+                border-radius: 4px;
+            }
+            
+            .chat-area::-webkit-scrollbar-thumb:hover {
+                background: rgba(0,0,0,0.3);
+            }
+            
+            /* Loading animation for pricing cards */
+            .pricing-card.featured {
+                position: relative;
+                overflow: hidden;
+            }
+            
+            .pricing-card.featured::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+                animation: shimmer 2s infinite;
+            }
+            
+            @keyframes shimmer {
+                0% { left: -100%; }
+                100% { left: 100%; }
+            }
+        `;
+    document.head.appendChild(style);
+
+    // Add particles background effect
+    function createParticle() {
+      const particle = document.createElement('div');
+      particle.style.position = 'absolute';
+      particle.style.width = Math.random() * 4 + 1 + 'px';
+      particle.style.height = particle.style.width;
+      particle.style.background = 'rgba(37, 211, 102, 0.3)';
+      particle.style.borderRadius = '50%';
+      particle.style.left = Math.random() * 100 + '%';
+      particle.style.top = '100%';
+      particle.style.pointerEvents = 'none';
+      particle.style.animation = `floatUp ${Math.random() * 3 + 2}s linear infinite`;
+
+      document.querySelector('.hero-section').appendChild(particle);
+
+      setTimeout(() => {
+        particle.remove();
+      }, 5000);
+    }
+
+    const particleStyle = document.createElement('style');
+    particleStyle.textContent = `
+            @keyframes floatUp {
+                to {
+                    transform: translateY(-100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+        `;
+    document.head.appendChild(particleStyle);
+
+    // Create particles periodically
+    setInterval(createParticle, 300);
+
+    // Add counter animation for stats
+    function animateCounter(element, target) {
+      let current = 0;
+      const increment = target / 100;
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        element.textContent = Math.floor(current).toLocaleString() + (element.textContent.includes('+') ? '+' : '') + (element.textContent.includes('%') ? '%' : '');
+      }, 20);
+    }
+
+    // Trigger counter animation when in view
+    const statsObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const text = entry.target.textContent;
+          const number = parseInt(text.replace(/[^0-9]/g, ''));
+          animateCounter(entry.target, number);
+          statsObserver.unobserve(entry.target);
+        }
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.text-success.fw-bold').forEach(stat => {
+        statsObserver.observe(stat);
+      });
+    });
+  </script>
+</body>
+
+</html>
